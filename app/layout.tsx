@@ -31,6 +31,10 @@ export const metadata: Metadata = {
     "presentes Barra dos Coqueiros",
     "Te Quero Presentes",
   ],
+  icons: {
+    icon: "/icon.svg",
+    apple: "/apple-icon.svg",
+  },
   openGraph: {
     title: "Te Quero Presentes | Presentes especiais em Aracaju",
     description:
