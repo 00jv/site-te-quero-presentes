@@ -1893,6 +1893,7 @@ a {
   padding: 32px;
   display: grid;
   gap: 24px;
+  min-width: 0;
 }
 
 .contact-info-row {
@@ -3107,6 +3108,10 @@ footer {
   margin-bottom: 18px;
   backdrop-filter: blur(12px);
   transition: all 0.4s ease;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .store-3d-wrapper.is-night {
@@ -3121,6 +3126,13 @@ footer {
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 8px;
+  min-width: 0;
+}
+
+.store-view-tabs {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
 }
 
 .store-3d-title {
@@ -3144,6 +3156,8 @@ footer {
   gap: 5px;
   cursor: pointer;
   transition: all 0.2s ease;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .store-mode-toggle:hover {
@@ -3153,14 +3167,34 @@ footer {
 
 .store-3d-canvas-container {
   width: 100%;
-  height: 220px;
+  height: clamp(220px, 29vw, 260px);
   position: relative;
   cursor: grab;
-  touch-action: manipulation;
+  touch-action: pan-y;
+  overflow: hidden;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.07), transparent 52%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(0, 0, 0, 0.08));
+}
+
+.store-3d-canvas-container.is-dragging {
+  cursor: grabbing;
 }
 
 .store-3d-canvas-container canvas {
   display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100%;
+}
+
+.google-map-iframe-container {
+  width: 100%;
+  height: clamp(220px, 29vw, 260px);
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 14px;
 }
 
 .store-3d-actions {
@@ -3177,12 +3211,16 @@ footer {
   display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
+  line-height: 1.35;
 }
 
 .store-3d-actions .maps-btn {
   padding: 6px 14px;
   font-size: 11px;
   border-radius: 99px;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .view-tab-btn {
@@ -3195,6 +3233,7 @@ footer {
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
+  white-space: nowrap;
 }
 .view-tab-btn:hover,
 .view-tab-btn.active {
@@ -3204,6 +3243,123 @@ footer {
   box-shadow: 0 4px 12px rgba(183, 19, 80, 0.3);
 }
 
+@media (max-width: 560px) {
+  .contact,
+  .contact-copy,
+  .contact-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .contact-card {
+    padding: 14px;
+    gap: 18px;
+  }
+
+  .store-3d-wrapper {
+    padding: 10px;
+    border-radius: 17px;
+    margin-bottom: 6px;
+  }
+
+  .store-3d-header-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .store-view-tabs {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .store-mode-toggle {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .view-tab-btn {
+    min-width: 0;
+    padding: 6px 8px;
+    font-size: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .store-3d-canvas-container,
+  .google-map-iframe-container {
+    height: 210px;
+  }
+
+  .store-3d-actions {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .store-3d-actions .hint-text {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .store-3d-actions .maps-btn {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .contact-info-row {
+    gap: 12px;
+  }
+
+  .contact-info-row strong,
+  .contact-info-row p {
+    overflow-wrap: anywhere;
+  }
+
+  .floating-spin-btn {
+    left: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .floating-spin-btn span {
+    display: none;
+  }
+
+  .floating-whatsapp {
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media (max-width: 360px) {
+  .contact {
+    margin-inline: 8px;
+    padding: 20px 14px;
+  }
+
+  .contact-card {
+    padding: 10px;
+  }
+
+  .store-3d-wrapper {
+    padding: 8px;
+  }
+
+  .store-3d-canvas-container,
+  .google-map-iframe-container {
+    height: 200px;
+  }
+}
 
 
 

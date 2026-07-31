@@ -6,6 +6,13 @@ import * as THREE from "three";
 
 export default function Store3DCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const lightingRef = useRef<{
+    renderer: THREE.WebGLRenderer;
+    ambient: THREE.HemisphereLight;
+    sun: THREE.DirectionalLight;
+    interior: THREE.PointLight;
+    sign: THREE.PointLight;
+  } | null>(null);
   const [isNightMode, setIsNightMode] = useState(false);
   const [activeView, setActiveView] = useState<"3d" | "map">("3d");
 
@@ -14,8 +21,9 @@ export default function Store3DCanvas() {
     if (!container) return;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(34, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(0, 1.4, 8.2);
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+    camera.position.set(0, 0.65, 8.2);
+    camera.lookAt(0, 0.35, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -46,9 +54,17 @@ export default function Store3DCanvas() {
     bannerSpotlight.position.set(0, 2.4, 2.0);
     scene.add(bannerSpotlight);
 
+    lightingRef.current = {
+      renderer,
+      ambient: ambientLight,
+      sun: sunLight,
+      interior: interiorLight,
+      sign: bannerSpotlight,
+    };
+
     // Main Store Group
     const storeGroup = new THREE.Group();
-    storeGroup.rotation.y = -0.18;
+    storeGroup.rotation.y = -0.08;
     scene.add(storeGroup);
 
     // --- MATERIALS ---
@@ -63,6 +79,8 @@ export default function Store3DCanvas() {
     const pinkBowMat = new THREE.MeshPhysicalMaterial({ color: 0xe82f73, emissive: 0x900030, emissiveIntensity: 0.4, metalness: 0.2, roughness: 0.15, clearcoat: 1 });
     const yellowStandMat = new THREE.MeshStandardMaterial({ color: 0xffd54f, roughness: 0.4 });
     const poleMat = new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 0.7 });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0xf7f3ef, roughness: 0.32 });
+    const handleMat = new THREE.MeshStandardMaterial({ color: 0xc8a96a, metalness: 0.75, roughness: 0.22 });
 
     // --- 1. SIDEWALK & ROAD ---
     const sidewalk = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.2, 4.2), sidewalkMat);
@@ -120,6 +138,28 @@ export default function Store3DCanvas() {
     glassWindow.position.set(1.45, 0.0, 0.88);
     storeGroup.add(glassWindow);
 
+    // Molduras, puxador e rodapé deixam a fachada legível mesmo em telas pequenas.
+    const addFacadeBar = (width: number, height: number, x: number, y: number) => {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.08), frameMat);
+      bar.position.set(x, y, 0.94);
+      bar.castShadow = true;
+      storeGroup.add(bar);
+    };
+
+    addFacadeBar(1.32, 0.07, -0.05, 1.06);
+    addFacadeBar(1.32, 0.07, -0.05, -1.08);
+    addFacadeBar(0.07, 2.21, -0.68, -0.01);
+    addFacadeBar(0.07, 2.21, 0.58, -0.01);
+
+    const doorHandle = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.48, 0.045), handleMat);
+    doorHandle.position.set(0.34, -0.03, 1.01);
+    storeGroup.add(doorHandle);
+
+    const facadeBase = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.18, 0.28), wallDarkMat);
+    facadeBase.position.set(0, -1.11, 0.89);
+    facadeBase.castShadow = true;
+    storeGroup.add(facadeBase);
+
     // --- 3. DETAILED WHITE SHELF UNIT IN STORE INTERIOR ---
     const shelfGroup = new THREE.Group();
     shelfGroup.position.set(-0.05, -0.1, 0.3);
@@ -147,8 +187,8 @@ export default function Store3DCanvas() {
     const boxColors = [0xff2a70, 0xffd54f, 0x4fc3f7, 0xab47bc, 0x2e7d32];
 
     for (let r = 0; r < 3; r++) {
-      for (let side of [-0.28, 0.28]) {
-        if (Math.random() > 0.3) {
+      for (const [sideIndex, side] of [-0.28, 0.28].entries()) {
+        if ((r + sideIndex) % 3 !== 1) {
           // Teddy Bear
           const bear = new THREE.Group();
           bear.position.set(side, -0.55 + r * 0.55, 0.22);
@@ -168,7 +208,7 @@ export default function Store3DCanvas() {
           // Gift Box
           const gift = new THREE.Mesh(
             new THREE.BoxGeometry(0.18, 0.18, 0.18),
-            new THREE.MeshStandardMaterial({ color: boxColors[Math.floor(Math.random() * boxColors.length)], roughness: 0.3 })
+            new THREE.MeshStandardMaterial({ color: boxColors[(r * 2 + sideIndex) % boxColors.length], roughness: 0.3 })
           );
           gift.position.set(side, -0.55 + r * 0.55, 0.22);
           shelfGroup.add(gift);
@@ -262,7 +302,9 @@ export default function Store3DCanvas() {
       signCtx.fillText("A sua loja de Presentes", 512, 184);
     }
     const signTexture = new THREE.CanvasTexture(signCanvas);
-    const signFace = new THREE.Mesh(new THREE.PlaneGeometry(4.75, 0.88), new THREE.MeshBasicMaterial({ map: signTexture }));
+    signTexture.colorSpace = THREE.SRGBColorSpace;
+    signTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const signFace = new THREE.Mesh(new THREE.PlaneGeometry(4.75, 0.88), new THREE.MeshBasicMaterial({ map: signTexture, toneMapped: false }));
     signFace.position.set(0, 1.58, 1.06);
     storeGroup.add(signFace);
 
@@ -297,7 +339,9 @@ export default function Store3DCanvas() {
       gbCtx.fillText("@tequeropresentes_  •  Te Quero Presentes", 512, 78);
     }
     const gbTexture = new THREE.CanvasTexture(greenBannerCanvas);
-    const gbFace = new THREE.Mesh(new THREE.PlaneGeometry(4.75, 0.28), new THREE.MeshBasicMaterial({ map: gbTexture }));
+    gbTexture.colorSpace = THREE.SRGBColorSpace;
+    gbTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const gbFace = new THREE.Mesh(new THREE.PlaneGeometry(4.75, 0.28), new THREE.MeshBasicMaterial({ map: gbTexture, toneMapped: false }));
     gbFace.position.set(0, 1.02, 1.06);
     storeGroup.add(gbFace);
 
@@ -342,25 +386,49 @@ export default function Store3DCanvas() {
 
     // --- INTERACTION & ANIMATION LOOP ---
     let pointerX = 0;
-    let targetRotation = -0.18;
+    let pointerIsDown = false;
+    let targetRotation = -0.08;
 
     const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" && !pointerIsDown) return;
       const rect = container.getBoundingClientRect();
-      pointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 0.8;
+      pointerX = THREE.MathUtils.clamp(((e.clientX - rect.left) / rect.width - 0.5) * 0.62, -0.31, 0.31);
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      pointerIsDown = true;
+      container.setPointerCapture(e.pointerId);
+      container.classList.add("is-dragging");
+      handlePointerMove(e);
+    };
+
+    const handlePointerUp = (e: PointerEvent) => {
+      pointerIsDown = false;
+      if (container.hasPointerCapture(e.pointerId)) container.releasePointerCapture(e.pointerId);
+      container.classList.remove("is-dragging");
     };
 
     const handlePointerLeave = () => {
+      if (pointerIsDown) return;
       pointerX = 0;
     };
 
+    container.addEventListener("pointerdown", handlePointerDown);
     container.addEventListener("pointermove", handlePointerMove);
+    container.addEventListener("pointerup", handlePointerUp);
+    container.addEventListener("pointercancel", handlePointerUp);
     container.addEventListener("pointerleave", handlePointerLeave);
 
     const resize = () => {
       if (!container) return;
       const width = container.clientWidth;
       const height = container.clientHeight;
+      if (!width || !height) return;
       camera.aspect = width / height;
+      const verticalFov = THREE.MathUtils.degToRad(camera.fov);
+      const horizontalFit = 7.4 / (2 * Math.tan(verticalFov / 2) * camera.aspect);
+      camera.position.z = Math.max(8.2, horizontalFit);
+      camera.lookAt(0, 0.35, 0);
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
     };
@@ -377,7 +445,7 @@ export default function Store3DCanvas() {
       const time = clock.getElapsedTime();
 
       // Smooth rotation towards pointer or gentle bobbing
-      targetRotation = -0.18 + pointerX;
+      targetRotation = -0.08 + pointerX;
       storeGroup.rotation.y += (targetRotation - storeGroup.rotation.y) * 0.05;
       storeGroup.position.y = Math.sin(time * 0.9) * 0.04;
 
@@ -389,16 +457,39 @@ export default function Store3DCanvas() {
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      container.removeEventListener("pointerdown", handlePointerDown);
       container.removeEventListener("pointermove", handlePointerMove);
+      container.removeEventListener("pointerup", handlePointerUp);
+      container.removeEventListener("pointercancel", handlePointerUp);
       container.removeEventListener("pointerleave", handlePointerLeave);
+      lightingRef.current = null;
       renderer.dispose();
       renderer.domElement.remove();
       scene.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) obj.geometry.dispose();
+        if (!(obj instanceof THREE.Mesh)) return;
+        obj.geometry.dispose();
+        const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
+        materials.forEach((material) => {
+          if ("map" in material && material.map instanceof THREE.Texture) material.map.dispose();
+          material.dispose();
+        });
       });
-      [wallGreyMat, wallGreenMat, wallDarkMat, signTopMat, greenBannerMat, glassMat, sidewalkMat, shelfWhiteMat, bearMat, bearSnoutMat, pinkBowMat, yellowStandMat, poleMat].forEach((m) => m.dispose());
     };
   }, []);
+
+  useEffect(() => {
+    const lighting = lightingRef.current;
+    if (!lighting) return;
+
+    lighting.renderer.toneMappingExposure = isNightMode ? 0.92 : 1.35;
+    lighting.ambient.color.setHex(isNightMode ? 0x7185b5 : 0xffffff);
+    lighting.ambient.groundColor.setHex(isNightMode ? 0x10162a : 0x443322);
+    lighting.ambient.intensity = isNightMode ? 1.35 : 2.4;
+    lighting.sun.color.setHex(isNightMode ? 0x9eb8ff : 0xffffff);
+    lighting.sun.intensity = isNightMode ? 1.25 : 4.2;
+    lighting.interior.intensity = isNightMode ? 34 : 24;
+    lighting.sign.intensity = isNightMode ? 18 : 12;
+  }, [isNightMode]);
 
   const openGoogleMaps = () => {
     window.open("https://www.google.com/maps/place/Te+Quero+Presentes/@-10.9071717,-37.03532,17z/data=!3m1!4b1!4m6!3m5!1s0x71ab499131d5f2b:0x83b8ed747801b6dd!8m2!3d-10.9071717!4d-37.03532!16s%2Fg%2F11w7f8f9y0", "_blank");
@@ -407,11 +498,14 @@ export default function Store3DCanvas() {
   return (
     <div className={`store-3d-wrapper ${isNightMode ? "is-night" : ""}`}>
       <div className="store-3d-header-bar">
-        <div style={{ display: "flex", gap: "6px" }}>
+        <div className="store-view-tabs" role="tablist" aria-label="Visualização da loja">
           <button
             type="button"
             className={`view-tab-btn ${activeView === "3d" ? "active" : ""}`}
             onClick={() => setActiveView("3d")}
+            role="tab"
+            aria-selected={activeView === "3d"}
+            aria-controls="store-3d-panel"
           >
             🏢 Maquete 3D
           </button>
@@ -419,6 +513,9 @@ export default function Store3DCanvas() {
             type="button"
             className={`view-tab-btn ${activeView === "map" ? "active" : ""}`}
             onClick={() => setActiveView("map")}
+            role="tab"
+            aria-selected={activeView === "map"}
+            aria-controls="store-map-panel"
           >
             🗺️ Mapa Google
           </button>
@@ -429,6 +526,7 @@ export default function Store3DCanvas() {
           className="store-mode-toggle"
           onClick={() => setIsNightMode(!isNightMode)}
           title={isNightMode ? "Mudar para Modo Dia" : "Mudar para Modo Noite"}
+          aria-pressed={isNightMode}
         >
           {isNightMode ? <Sun size={15} /> : <Moon size={15} />}
           <span>{isNightMode ? "Dia" : "Noite"}</span>
@@ -438,22 +536,22 @@ export default function Store3DCanvas() {
       {/* 3D Canvas Container */}
       <div
         ref={containerRef}
+        id="store-3d-panel"
         className="store-3d-canvas-container"
         title="Passe o mouse para girar a loja em 3D"
+        role="tabpanel"
+        aria-label="Maquete 3D interativa da fachada da Te Quero Presentes"
+        aria-hidden={activeView !== "3d"}
         style={{ display: activeView === "3d" ? "block" : "none" }}
       />
 
       {/* Official Google Maps Iframe Container */}
       <div
+        id="store-map-panel"
         className="google-map-iframe-container animate-fade-in"
-        style={{
-          display: activeView === "map" ? "block" : "none",
-          height: "240px",
-          width: "100%",
-          borderRadius: "16px",
-          overflow: "hidden",
-          marginTop: "8px",
-        }}
+        role="tabpanel"
+        aria-hidden={activeView !== "map"}
+        style={{ display: activeView === "map" ? "block" : "none" }}
       >
         <iframe
           src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3917.7423956115117!2d-37.035320024171845!3d-10.907171721732448!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x71ab499131d5f2b%3A0x83b8ed747801b6dd!2sTe%20Quero%20Presentes!5e0!3m2!1spt-BR!2sbr!4v1785513494490!5m2!1spt-BR!2sbr"
