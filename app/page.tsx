@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Gift, Sparkles, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import { Product } from "@/data/products";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
@@ -20,6 +20,7 @@ import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import SpinWheelModal from "@/components/SpinWheelModal";
 import CardBuilderModal from "@/components/CardBuilderModal";
+import InitialLoader from "@/components/InitialLoader";
 
 export default function Home() {
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -52,7 +53,9 @@ export default function Home() {
   }
 
   return (
-    <main>
+    <>
+      <InitialLoader />
+      <main>
       {/* Header com Navegação e Ícones de Ação */}
       <Header
         favoritesCount={favorites.length}
@@ -143,7 +146,7 @@ export default function Home() {
         isOpen={isCardBuilderOpen}
         onClose={() => setIsCardBuilderOpen(false)}
       />
-    </main>
+      </main>
+    </>
   );
 }
-
