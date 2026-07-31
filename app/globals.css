@@ -3030,7 +3030,10 @@ footer {
   font-size: 14px;
   padding: 14px;
   border-radius: 16px;
+  margin-top: 28px !important;
+  box-shadow: 0 8px 24px rgba(183, 19, 80, 0.25);
 }
+
 
 
 /* Delivery Scheduler */
