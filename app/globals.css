@@ -2728,26 +2728,29 @@ footer {
   cursor: pointer;
 }
 
-/* Card Builder Modal */
+/* Card Builder Modal Luxuoso */
 .card-builder-modal {
   background: #ffffff;
   border-radius: 28px;
   width: 100%;
-  max-width: 860px;
+  max-width: 900px;
   padding: 32px;
   position: relative;
   max-height: 90vh;
   overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
 }
 
 .card-builder-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.1fr 0.9fr;
   gap: 28px;
   margin-top: 20px;
 }
 @media (max-width: 768px) {
-  .card-builder-grid { grid-template-columns: 1fr; }
+  .card-builder-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .card-form {
@@ -2765,6 +2768,46 @@ footer {
   gap: 6px;
   margin-bottom: 6px;
 }
+
+.char-count {
+  font-size: 11px;
+  color: #888;
+}
+
+/* Presets de Frases Prontas */
+.presets-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.preset-label {
+  font-size: 11px;
+  color: #666;
+  font-weight: 600;
+}
+.presets-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.preset-chip-btn {
+  background: #fce4ec;
+  border: 1px solid #f8bbd0;
+  color: #b71350;
+  border-radius: 99px;
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.preset-chip-btn:hover {
+  background: #b71350;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
 .form-group textarea,
 .form-group input[type="text"] {
   width: 100%;
@@ -2772,6 +2815,21 @@ footer {
   border-radius: 12px;
   border: 1px solid rgba(183, 19, 80, 0.2);
   font-size: 13px;
+  background: #fff8fa;
+  transition: border-color 0.2s ease;
+}
+.form-group textarea:focus,
+.form-group input[type="text"]:focus {
+  border-color: #b71350;
+  outline: none;
+  background: #ffffff;
+}
+
+.help-text {
+  font-size: 10px;
+  color: #666;
+  margin-top: 4px;
+  display: block;
 }
 
 .options-pill-grid {
@@ -2782,71 +2840,198 @@ footer {
 .pill-btn {
   border: 1px solid rgba(183, 19, 80, 0.2);
   background: rgba(255, 255, 255, 0.9);
-  padding: 6px 12px;
+  padding: 6px 14px;
   border-radius: 99px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: all 0.2s ease;
+}
+.pill-btn:hover {
+  border-color: #b71350;
+  color: #b71350;
 }
 .pill-btn.active {
   background: #b71350;
   color: #fff;
   border-color: #b71350;
+  box-shadow: 0 4px 12px rgba(183, 19, 80, 0.3);
+}
+
+/* Card Preview Impresso */
+.card-preview-container {
+  display: flex;
+  flex-direction: column;
+}
+.preview-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.preview-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #4a0921;
+}
+.badge-theme-label {
+  font-size: 10px;
+  font-weight: 700;
+  background: #fce4ec;
+  color: #b71350;
+  padding: 2px 8px;
+  border-radius: 99px;
 }
 
 .card-paper-preview {
-  border-width: 2px;
-  border-style: solid;
   border-radius: 20px;
-  padding: 24px;
+  padding: 28px 24px;
   position: relative;
-  min-height: 240px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.3s ease;
 }
-.wax-seal-badge {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  font-size: 24px;
-}
-.card-message-text {
-  font-size: 16px;
-  line-height: 1.5;
-  color: #333;
+.shadow-luxury {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12), inset 0 0 20px rgba(255, 255, 255, 0.5);
 }
 
+/* Selo de Cera 3D */
+.wax-seal-badge {
+  position: absolute;
+  top: -14px;
+  right: 18px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3), inset 0 -2px 4px rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  z-index: 2;
+}
+
+.card-message-text {
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+/* Moldura Foto Polaroid */
 .polaroid-frame-preview {
   background: #ffffff;
-  padding: 10px 10px 24px;
+  padding: 8px 8px 18px;
   border-radius: 4px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
   margin-top: 16px;
   text-align: center;
+  position: relative;
+  transform: rotate(-1.5deg);
+  transition: transform 0.2s ease;
+}
+.polaroid-frame-preview:hover {
+  transform: rotate(0deg) scale(1.02);
+}
+.polaroid-tape {
+  width: 48px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.7);
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
 }
 .polaroid-frame-preview img {
   width: 100%;
-  height: 140px;
+  height: 130px;
   object-fit: cover;
   border-radius: 2px;
 }
-.polaroid-frame-preview span {
-  font-family: cursive;
-  font-size: 13px;
-  color: #444;
-  margin-top: 8px;
+.polaroid-caption {
+  font-family: var(--font-handwriting), "Dancing Script", cursive;
+  font-size: 16px;
+  color: #333333;
+  margin-top: 6px;
   display: block;
 }
 
+/* Leitor Spotify com Ondas Sonoras */
 .spotify-qr-preview {
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: rgba(255, 255, 255, 0.9);
-  padding: 8px 12px;
-  border-radius: 10px;
-  margin-top: 14px;
-  font-size: 11px;
+  gap: 12px;
+  background: #121212;
+  color: #ffffff;
+  padding: 10px 14px;
+  border-radius: 14px;
+  margin-top: 16px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
+.spotify-icon-box {
+  width: 32px;
+  height: 32px;
+  background: #1db954;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #000000;
+  flex-shrink: 0;
+}
+.spotify-info strong {
+  display: block;
+  font-size: 11px;
+  color: #1db954;
+}
+.spotify-info span {
+  font-size: 10px;
+  color: #b3b3b3;
+}
+.spotify-wave-bars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+}
+.spotify-wave-bars span {
+  width: 3px;
+  height: 14px;
+  background: #1db954;
+  border-radius: 99px;
+  animation: waveBar 1.2s infinite ease-in-out alternate;
+}
+.spotify-wave-bars span:nth-child(2) {
+  animation-delay: 0.2s;
+  height: 20px;
+}
+.spotify-wave-bars span:nth-child(3) {
+  animation-delay: 0.4s;
+  height: 10px;
+}
+.spotify-wave-bars span:nth-child(4) {
+  animation-delay: 0.6s;
+  height: 16px;
+}
+
+@keyframes waveBar {
+  0% {
+    transform: scaleY(0.4);
+  }
+  100% {
+    transform: scaleY(1.2);
+  }
+}
+
+.confirm-card-btn {
+  font-size: 14px;
+  padding: 14px;
+  border-radius: 16px;
+}
+
 
 /* Delivery Scheduler */
 .delivery-scheduler-box {
