@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Gift, Heart, Menu, MessageCircle, ShoppingBag, X } from "lucide-react";
+import { Gift, Heart, Menu, MessageCircle, Moon, ShoppingBag, Sun, X } from "lucide-react";
 
 interface HeaderProps {
   favoritesCount: number;
@@ -18,11 +18,21 @@ export default function Header({
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [storeStatus, setStoreStatus] = useState("Consultando horário...");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   const whatsappUrl =
     "https://wa.me/557996328952?text=Olá!%20Vim%20pelo%20site%20e%20quero%20montar%20um%20presente%20especial.";
 
   useEffect(() => {
+    const saved = localStorage.getItem("te-quero-theme") as "light" | "dark" | null;
+    if (saved) {
+      setTheme(saved);
+      document.documentElement.setAttribute("data-theme", saved);
+    } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      setTheme("dark");
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+
     const updateStatus = () => {
       const now = new Date();
       const parts = new Intl.DateTimeFormat("pt-BR", {
@@ -45,6 +55,13 @@ export default function Header({
     const timer = window.setInterval(updateStatus, 60000);
     return () => window.clearInterval(timer);
   }, []);
+
+  const toggleTheme = () => {
+    const nextTheme = theme === "light" ? "dark" : "light";
+    setTheme(nextTheme);
+    localStorage.setItem("te-quero-theme", nextTheme);
+    document.documentElement.setAttribute("data-theme", nextTheme);
+  };
 
   return (
     <>
@@ -108,6 +125,17 @@ export default function Header({
         </nav>
 
         <div className="header-actions">
+          {/* Botão Alternador de Tema Claro / Escuro */}
+          <button
+            type="button"
+            className="header-icon-button theme-toggle-btn"
+            onClick={toggleTheme}
+            aria-label={theme === "light" ? "Alternar para Modo Escuro" : "Alternar para Modo Claro"}
+            title={theme === "light" ? "Alternar para Modo Escuro 🌙" : "Alternar para Modo Claro ☀️"}
+          >
+            {theme === "light" ? <Moon size={20} /> : <Sun size={20} />}
+          </button>
+
           <button
             type="button"
             className="header-icon-button"

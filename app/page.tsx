@@ -32,10 +32,10 @@ export default function Home() {
 
   // Carregar favoritos salvos no localStorage
   useEffect(() => {
-    const saved = localStorage.getItem("te-quero-favoritos");
-    if (saved) {
+    const savedFavs = localStorage.getItem("te-quero-favoritos");
+    if (savedFavs) {
       try {
-        setFavorites(JSON.parse(saved));
+        setFavorites(JSON.parse(savedFavs));
       } catch {
         localStorage.removeItem("te-quero-favoritos");
       }
